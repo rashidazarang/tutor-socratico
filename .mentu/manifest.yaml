@@ -1,0 +1,12 @@
+name: tutor-socratico
+description: Bilingual study chat with photo references and a portable tutoring skill.
+version: "0.1.0"
+repository: https://github.com/rashidazarang/tutor-socratico
+homepage: https://tutor-socratico-blue.vercel.app
+requires:
+  - Node.js 22
+  - An API key for OpenAI, Anthropic or DeepSeek for live tutoring
+capabilities:
+  - image-grounded tutoring in English and Spanish
+  - local opt-in conversation storage
+  - provider-independent teaching instructions

@@ -3,10 +3,18 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": "22.x" },
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "node scripts/build.mjs",
     "test": "node --test"
+  },
+  "license": "MIT",
+  "description": "A bilingual, photo-first study chat powered by a portable Socratic tutoring skill.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rashidazarang/tutor-socratico.git"
   }
 }
