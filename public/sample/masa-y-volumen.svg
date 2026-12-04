@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1120" viewBox="0 0 900 1120" role="img" aria-labelledby="title desc">
+  <title id="title">Masa y volumen</title>
+  <desc id="desc">Página de ciencias. Dos bloques ocupan 100 centímetros cúbicos cada uno. El de madera tiene 70 gramos de masa y el de aluminio, 270.</desc>
+  <style>
+    .label{font:500 20px Arial,sans-serif;fill:#445348}.body{font:28px Georgia,serif;fill:#26392e}
+    .caption{font:22px Arial,sans-serif;fill:#435346}.major{font:bold 29px Arial,sans-serif;fill:#25372a}
+  </style>
+  <rect width="900" height="1120" fill="#faf7ec"/>
+  <g transform="translate(72,0)">
+    <text x="0" y="85" class="label" letter-spacing="2">CUADERNO DE CIENCIAS</text>
+    <text x="756" y="85" class="label" text-anchor="end">Materia</text>
+    <path d="M0 105H756" stroke="#a8af9e" stroke-width="2"/>
+    <text x="0" y="218" font-family="Georgia,serif" font-size="70" fill="#26392e">Masa y volumen</text>
+    <text class="body" x="0" y="294">
+      <tspan x="0">Estos dos bloques tienen el mismo volumen.</tspan>
+      <tspan x="0" dy="42">Cada uno ocupa 100 cm³, pero sus masas son</tspan>
+      <tspan x="0" dy="42">distintas. ¿Cómo podrías compararlos?</tspan>
+    </text>
+    <rect x="0" y="429" width="756" height="325" rx="8" fill="#eeeede"/>
+    <g stroke="#5e5740" stroke-width="2.5" stroke-linejoin="round">
+      <path d="M103 522l51-30h115l-51 30z" fill="#d8b68a"/>
+      <path d="M218 522l51-30v93l-51 30z" fill="#ad865d"/>
+      <path d="M103 522h115v93H103z" fill="#cba376"/>
+      <path d="M109 551q27-12 55-3t48-5m-102 31q18-7 44-1t57-6m-86 25q18-8 42-4" fill="none" stroke="#98714f"/>
+    </g>
+    <g stroke="#526661" stroke-width="2.5" stroke-linejoin="round">
+      <path d="M483 522l51-30h115l-51 30z" fill="#c8d5cf"/>
+      <path d="M598 522l51-30v93l-51 30z" fill="#7d938c"/>
+      <path d="M483 522h115v93H483z" fill="#adbfba"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="186" y="677" class="major">Madera</text>
+      <text x="186" y="716" class="caption">70 g · 100 cm³</text>
+      <text x="566" y="677" class="major">Aluminio</text>
+      <text x="566" y="716" class="caption">270 g · 100 cm³</text>
+    </g>
+    <text class="body" x="0" y="839">
+      <tspan x="0">La densidad expresa cuánta masa contiene</tspan>
+      <tspan x="0" dy="42">cada unidad de volumen.</tspan>
+    </text>
+    <text x="0" y="958" font-family="Georgia,serif" font-style="italic" font-size="33" fill="#35533c">Densidad = masa ÷ volumen</text>
+    <path d="M0 1039H756" stroke="#a8af9e" stroke-width="2"/>
+    <text x="0" y="1080" class="label">Materia y agua</text>
+    <text x="756" y="1080" class="label" text-anchor="end">1</text>
+  </g>
+</svg>

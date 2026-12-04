@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1120" viewBox="0 0 900 1120" role="img" aria-labelledby="title desc">
+  <title id="title">Flotar en agua</title>
+  <desc id="desc">Página de ciencias. Un bloque de madera de 70 gramos flota con parte de su volumen bajo el agua. Una moneda de 5 gramos descansa en el fondo.</desc>
+  <style>
+    .label{font:500 20px Arial,sans-serif;fill:#445348}.body{font:28px Georgia,serif;fill:#26392e}
+    .caption{font:23px Arial,sans-serif;fill:#304637}
+  </style>
+  <rect width="900" height="1120" fill="#faf7ec"/>
+  <g transform="translate(72,0)">
+    <text x="0" y="85" class="label" letter-spacing="2">CUADERNO DE CIENCIAS</text>
+    <text x="756" y="85" class="label" text-anchor="end">Materia</text>
+    <path d="M0 105H756" stroke="#a8af9e" stroke-width="2"/>
+    <text x="0" y="218" font-family="Georgia,serif" font-size="70" fill="#26392e">Flotar en agua</text>
+    <text class="body" x="0" y="294">
+      <tspan x="0">Observa el bloque de madera y la moneda.</tspan>
+      <tspan x="0" dy="42">El bloque tiene mayor masa, pero flota.</tspan>
+      <tspan x="0" dy="42">La moneda, que tiene solo 5 g, se hunde.</tspan>
+    </text>
+    <rect x="0" y="429" width="756" height="356" rx="8" fill="#eeeede"/>
+    <path d="M63 548H480V715Q480 729 466 729H77Q63 729 63 715Z" fill="#b6d6c8"/>
+    <path d="M63 477V715Q63 729 77 729H466Q480 729 480 715V477" fill="none" stroke="#566a60" stroke-width="4"/>
+    <rect x="142" y="522" width="114" height="86" rx="2" fill="#cba376" stroke="#5e5740" stroke-width="3"/>
+    <path d="M150 533q22-7 48 0t47-2m-95 29q25-8 47 0t49-3m-93 24q17-4 39 0" fill="none" stroke="#997652" stroke-width="2.5"/>
+    <path d="M64 548H480" stroke="#5c9180" stroke-width="2"/>
+    <ellipse cx="378" cy="717" rx="38" ry="9" fill="#928b66" stroke="#615e48" stroke-width="2.5"/>
+    <path d="M266 530h39l21-36h193m-107 215h37l33-42h37" fill="none" stroke="#566a60" stroke-width="2"/>
+    <text class="caption" x="532" y="501">Madera · 70 g</text>
+    <text class="caption" x="532" y="675">Moneda · 5 g</text>
+    <text class="body" x="0" y="862">
+      <tspan x="0">Compara la densidad media de cada objeto</tspan>
+      <tspan x="0" dy="42">con la del agua, que es aproximadamente</tspan>
+      <tspan x="0" dy="42">1 g/cm³. ¿Cuál esperarías que flotara?</tspan>
+    </text>
+    <path d="M0 1039H756" stroke="#a8af9e" stroke-width="2"/>
+    <text x="0" y="1080" class="label">Materia y agua</text>
+    <text x="756" y="1080" class="label" text-anchor="end">2</text>
+  </g>
+</svg>
