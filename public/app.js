@@ -1,3 +1,4 @@
+import { defaultActions, getLocale, setLocale, t, translatePage } from './i18n.js';
 import { preparePhoto, sampleMaterial } from './material.js';
 import { setupCamera, setupDictation } from './capture.js';
 import { loadSession, writeSession, parseReply, contextFor } from './session.js';
@@ -11,7 +12,7 @@ const state={provider:'openai', key:'', remember:false, turns:[], photos:[], rec
 let pendingAction=null, request=null, saveTimer, writeQueue=Promise.resolve(), revision=0, storageConflict=false, ready=false;
 const allPhotos=()=>state.turns.flatMap(t=>t.photos || []);
 const waiting=()=>state.turns.at(-1)?.role==='user';
-const progressPrompt='Muéstrame mi avance por habilidad, con ejemplos de lo que resolví y de la ayuda que necesité.';
+const progressPrompts = ['es','en'].map(locale => t('progressPrompt', {}, locale));
 const shownStatus=(text,error=false)=>{
   const s=byId('status');s.textContent=text;s.classList.toggle('error',error);
 };
@@ -28,8 +29,8 @@ function queueStorage(snapshot) {
   }).catch(error=>{
     if(error?.name==='InvalidStateError') {
       storageConflict=true;state.remember=false;
-      shownStatus('Otra pestaña cambió la copia guardada. Esta sesión sigue aquí y puedes recargar para abrir la versión guardada.',true);
-    } else shownStatus('No se pudo actualizar la copia guardada en el navegador.',true);
+      shownStatus(t('saveConflict'),true);
+    } else shownStatus(t('saveFailed'),true);
   });
 }
 function discardSaved() {
@@ -43,12 +44,13 @@ function sync() {
   app.classList.toggle('started',started);
   const hasDraft=Boolean(field.value.trim() || excerpt.value.trim() || state.photos.length);
   byId('example').hidden=started || hasDraft;
-  byId('submit-label').textContent=state.busy?'Pensando…':started?'Enviar':'Empezar';
+  byId('submit-label').textContent=state.busy?t('thinking'):started?t('send'):t('start');
   byId('submit').disabled=blocked || state.recording || !hasDraft;
   byId('submit').setAttribute('aria-busy',String(state.busy));
   for(const id of ['pick-photos','take-photo']) byId(id).disabled=blocked || state.recording || allPhotos().length+state.photos.length>=10;
   for(const id of ['example','add-text','dictate']) byId(id).disabled=blocked;
   field.disabled=excerpt.disabled=blocked;
+  byId('language').disabled=state.busy || state.loading || state.recording;
   byId('open-settings').disabled=state.busy || state.recording || state.loading || !ready;
   byId('new-session').disabled=state.busy || state.loading || state.recording;
   byId('retry').hidden=!incomplete || state.busy;
@@ -57,7 +59,11 @@ function sync() {
   byId('dictate').disabled=blocked;
   const quick=byId('quick-actions');quick.replaceChildren();
   if(!blocked && !state.recording) {
-    (state.turns.at(-1)?.suggestions || []).forEach(s=>quick.append(action(s,'chip',()=>submitTurn(s))));
+    const last = state.turns.at(-1);
+    if (last?.role === 'assistant') {
+      const suggestions = (last.locale || 'es') === getLocale() ? last.suggestions || defaultActions() : defaultActions();
+      suggestions.forEach(s => quick.append(action(s, 'chip', () => submitTurn(s))));
+    }
   }
 }
 function drawDraft() {
@@ -76,16 +82,16 @@ function append(turn,scroll=true) {
   });
   return article;
 }
-const editLast=action('Editar mi envío','text-link',()=>{
+const editLast=action(t('editSend'),'text-link',()=>{
   if(!waiting() || state.busy) return;
   const last=state.turns.at(-1);
-  if((field.value.trim() || excerpt.value.trim() || state.photos.length) && !confirm('¿Reemplazar el borrador por el mensaje que quieres corregir?')) return;
+  if((field.value.trim() || excerpt.value.trim() || state.photos.length) && !confirm(t('replaceDraft'))) return;
   state.turns.pop(); log.lastElementChild?.remove();
   field.value=last.text || '';excerpt.value=last.excerpt || '';state.photos=(last.photos || []).map(({id,...p})=>p);
-  field.placeholder=state.turns.length?'Escribe tu respuesta…':'Escribe tu duda o agrega el material que tienes a la mano…';
+  field.placeholder=state.turns.length?t('replyPlaceholder'):t('initialPlaceholder');
   showExcerpt(Boolean(excerpt.value));shownStatus('');drawDraft();persist();field.focus();
 });
-const stopButton=action('Detener respuesta','text-link',()=>request?.abort());
+const stopButton=action(t('stopReply'),'text-link',()=>request?.abort());
 byId('retry').after(editLast,stopButton);
 function openSettings(after=null) {
   pendingAction=after;providerSelect.value=state.provider;keyInput.value='';
@@ -95,24 +101,24 @@ function openSettings(after=null) {
 }
 function updateSettings() {
   const hasKey=Boolean(state.key && providerSelect.value===state.provider);
-  keyInput.placeholder=hasKey?'Clave conectada en esta pestaña':'Pega tu clave API';
+  keyInput.placeholder=hasKey?t('connectedKey'):t('pasteKey');
   byId('forget-key').hidden=!hasKey;
   byId('provider-note').textContent=state.turns.length && providerSelect.value!==state.provider
-    ? 'Si continúas, tu próxima consulta enviará la conversación y sus fotos a '+names[providerSelect.value]+'.'
-    : names[providerSelect.value]+' puede leer las fotos que adjuntes.';
-  byId('save-settings').textContent=pendingAction?'Conectar y enviar':'Guardar configuración';
+    ? t('providerSwitch', {name:names[providerSelect.value]})
+    : t('providerPhotos', {name:names[providerSelect.value]});
+  byId('save-settings').textContent=pendingAction?t('connectSend'):t('saveSettings');
 }
 byId('open-settings').onclick=()=>openSettings();
 byId('close-settings').onclick=()=>settings.close();
 providerSelect.onchange=()=>{keyInput.value='';updateSettings();};
-byId('forget-key').onclick=()=>{state.key='';keyInput.value='';updateSettings();byId('settings-error').textContent='Clave retirada de esta pestaña.';};
+byId('forget-key').onclick=()=>{state.key='';keyInput.value='';updateSettings();byId('settings-error').textContent=t('keyRemoved');};
 settings.addEventListener('close',()=>{keyInput.value='';pendingAction=null;});
 byId('settings-form').onsubmit=e=>{
   e.preventDefault();
   const provider=providerSelect.value;
   const key=keyInput.value.trim() || (state.provider===provider?state.key:'');
   if((pendingAction && !key) || (key && !/^[\x21-\x7e]{1,2048}$/.test(key))) {
-    byId('settings-error').textContent='Introduce una clave válida de '+names[provider]+'.';keyInput.focus();return;
+    byId('settings-error').textContent=t('invalidKey', {name:names[provider]});keyInput.focus();return;
   }
   const previousRemember=state.remember;
   state.provider=provider;state.key=key;state.remember=byId('remember-session').checked;
@@ -123,24 +129,24 @@ byId('settings-form').onsubmit=e=>{
 async function requestReply() {
   if(state.busy || !waiting()) return;
   if(!state.key){openSettings(requestReply);return;}
-  state.busy=true;request=new AbortController();sync();shownStatus('El tutor está leyendo tu mensaje…');
+  state.busy=true;request=new AbortController();sync();shownStatus(t('reading'));
   let deadline;
   try {
     const messages=contextFor(state.turns);
-    const body=JSON.stringify({provider:state.provider,messages});
-    if(new Blob([body]).size>4200000) throw new Error('El material supera el tamaño de una consulta. Edita el envío para reducirlo o comienza una sesión nueva.');
+    const body=JSON.stringify({provider:state.provider,locale:getLocale(),messages});
+    if(new Blob([body]).size>4200000) throw new Error(t('payloadLimit'));
     deadline=setTimeout(()=>request?.abort(),60000);
-    const response=await fetch('/api/tutor',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+state.key},body,signal:request.signal,cache:'no-store',credentials:'omit'});
+    const response=await fetch('/api/tutor',{method:'POST',headers:{'Content-Type':'application/json','Accept-Language':getLocale(),'Authorization':'Bearer '+state.key},body,signal:request.signal,cache:'no-store',credentials:'omit'});
     const json=await response.json().catch(()=>({}));
-    if(!response.ok) throw new Error(json.error || ('El servicio no pudo responder ('+response.status+'). Puedes reintentar.'));
-    if(typeof json.text!=='string' || !json.text.trim()) throw new Error('El proveedor devolvió una respuesta vacía. Puedes reintentar.');
-    const reply=parseReply(json.text);
-    if(!reply.text) throw new Error('El tutor omitió la explicación. Vuelve a pedir una respuesta.');
-    append({role:'assistant',...reply,model:json.model});shownStatus('');persist();
+    if(!response.ok) throw new Error(json.error || t('serviceFailed', {status:response.status}));
+    if(typeof json.text!=='string' || !json.text.trim()) throw new Error(t('emptyAnswer'));
+    const reply=parseReply(json.text, getLocale());
+    if(!reply.text) throw new Error(t('missingExplanation'));
+    append({role:'assistant',...reply,locale:getLocale(),model:json.model});shownStatus('');persist();
   } catch(error) {
     const interrupted=request.signal.aborted;
-    shownStatus(interrupted ? 'Se interrumpió la espera. Tu mensaje sigue aquí; puedes reintentar.' :
-      error instanceof TypeError ? 'Se perdió la conexión. Tu mensaje sigue aquí; revisa la red y reintenta.' : error.message,true);
+    shownStatus(interrupted ? t('interrupted') :
+      error instanceof TypeError ? t('offline') : error.message,true);
   } finally {
     clearTimeout(deadline);request=null;state.busy=false;sync();
   }
@@ -157,7 +163,7 @@ function submitTurn(quickText) {
   const turn={role:'user',text,excerpt:source,photos:batch.map((p,i)=>({...p,id:offset+i+1}))};
   const article=append(turn,false);
   if(ownDraft) {field.value='';excerpt.value='';state.photos=[];showExcerpt(false);}
-  field.placeholder='Escribe tu respuesta…';
+  field.placeholder=t('replyPlaceholder');
   drawDraft();sync();persist();
   if(first && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const bubble=article.querySelector('.turn-body'),to=bubble.getBoundingClientRect();
@@ -174,14 +180,14 @@ byId('add-text').onclick=()=>{showExcerpt(byId('excerpt-area').hidden);if(!byId(
 byId('pick-photos').onclick=()=>byId('file-input').click();
 async function addFiles(files) {
   if(!files.length || state.loading || state.busy || waiting()) return;
-  state.loading=true;sync();shownStatus('Preparando tus fotos…');
+  state.loading=true;sync();shownStatus(t('preparingPhotos'));
   const remaining=10-allPhotos().length-state.photos.length;
   const errors=[];
   for(const file of Array.from(files).slice(0,remaining)){
-    try {state.photos.push(await preparePhoto(file));}
-    catch(error) {errors.push(error.message || 'No se pudo abrir una imagen.');}
+    try {state.photos.push(await preparePhoto(file, getLocale()));}
+    catch(error) {errors.push(error.message || t('unreadable'));}
   }
-  if(files.length>remaining) errors.push('Puedes adjuntar hasta 10 fotos por sesión.');
+  if(files.length>remaining) errors.push(t('photoLimit'));
   state.loading=false;drawDraft();persist();
   shownStatus([...new Set(errors)].join(' '),!!errors.length);
 }
@@ -190,11 +196,11 @@ for(const id of ['file-input','camera-input']) {
 }
 byId('example').onclick=async()=>{
   if(state.loading) return;
-  state.loading=true;sync();shownStatus('Preparando el ejemplo…');
+  state.loading=true;sync();shownStatus(t('preparingExample'));
   try {
-    const example=await sampleMaterial();field.value=example.text;excerpt.value=example.excerpt || '';
+    const example=await sampleMaterial(getLocale());field.value=example.text;excerpt.value=example.excerpt || '';
     state.photos=example.photos;showExcerpt(Boolean(excerpt.value));shownStatus('');
-  } catch {shownStatus('No se pudo cargar el ejemplo. Puedes volver a intentarlo o agregar tu propio material.',true);}
+  } catch {shownStatus(t('exampleFailed'),true);}
   finally {state.loading=false;drawDraft();persist();}
 };
 setupCamera({launch:byId('take-photo'),nativeInput:byId('camera-input'),dialog:byId('camera-dialog'),video:byId('camera-video'),shutter:byId('shutter'),close:byId('close-camera'),fallback:byId('camera-fallback'),onPhoto:file=>addFiles([file]),report:text=>shownStatus(text,true)});
@@ -202,17 +208,17 @@ setupDictation({button:byId('dictate'),field,report:shownStatus,onUpdate:edited,
 byId('close-photo').onclick=()=>byId('photo-dialog').close();
 byId('photo-dialog').addEventListener('close',()=>byId('photo-image').removeAttribute('src'));
 byId('new-session').onclick=()=>{
-  if(!confirm('¿Empezar otra sesión? Se borrarán la conversación y las fotos de esta sesión del navegador.')) return;
-  state.turns=[];state.photos=[];field.value=excerpt.value='';field.placeholder='Escribe tu duda o agrega el material que tienes a la mano…';
+  if(!confirm(t('resetConfirm'))) return;
+  state.turns=[];state.photos=[];field.value=excerpt.value='';field.placeholder=t('initialPlaceholder');
   showExcerpt(false);log.replaceChildren();drawDraft();shownStatus('');if(state.remember)persist();field.focus();
 };
 byId('progress-button').onclick=()=>{
   const area=byId('progress-content');area.replaceChildren();
-  const first=state.turns[0];area.append(element('h3','','Tu punto de partida'),element('p','',first?.text || 'Estudiar el material que compartiste.'));
-  const idx=state.turns.findLastIndex((t,i)=>t.role==='user' && t.text===progressPrompt && state.turns[i+1]?.role==='assistant');
-  if(idx>=0) area.append(element('h3','','Última revisión'),renderTurn(state.turns[idx+1],allPhotos()));
-  else area.append(element('p','fine-print','El tutor puede revisar tus respuestas y señalar qué resolviste por tu cuenta y dónde pediste ayuda.'));
-  const button=action('Revisar mi avance con el tutor','pill',()=>{byId('progress-dialog').close();submitTurn(progressPrompt);});
+  const first=state.turns[0];area.append(element('h3','',t('startingPoint')),element('p','',first?.text || t('studyShared')));
+  const idx=state.turns.findLastIndex((t,i)=>t.role==='user' && progressPrompts.includes(t.text) && state.turns[i+1]?.role==='assistant');
+  if(idx>=0) area.append(element('h3','',t('lastReview')),renderTurn(state.turns[idx+1],allPhotos()));
+  else area.append(element('p','fine-print',t('progressHelp')));
+  const button=action(t('reviewProgress'),'pill',()=>{byId('progress-dialog').close();submitTurn(t('progressPrompt'));});
   button.disabled=state.busy || waiting() || state.recording;area.append(button);byId('progress-dialog').showModal();
 };
 byId('close-progress').onclick=()=>byId('progress-dialog').close();
@@ -224,10 +230,24 @@ async function init(){
       state.remember=true;state.provider=saved.provider;state.turns=saved.turns;state.photos=saved.photos || [];
       field.value=saved.draft || '';excerpt.value=saved.excerpt || '';showExcerpt(Boolean(excerpt.value));
       const photos=allPhotos();for(const turn of state.turns) log.append(renderTurn(turn,photos));
-      if(state.turns.length) field.placeholder='Escribe tu respuesta…';
-      shownStatus(waiting()?'Se recuperó tu último envío. Puedes reintentarlo con tu clave.':'Sesión recuperada de este dispositivo.');
+      if(state.turns.length) field.placeholder=t('replyPlaceholder');
+      shownStatus(waiting()?t('restoredMessage'):t('restoredSession'));
     }
   } catch { /* Private or restricted browsers can still use an in-memory session. */ }
   ready=true;drawDraft();sync();
 }
+function refreshLanguage() {
+  translatePage();
+  field.placeholder=t(state.turns.length ? 'replyPlaceholder' : 'initialPlaceholder');
+  editLast.textContent=t('editSend');stopButton.textContent=t('stopReply');
+  const photos=allPhotos();
+  log.replaceChildren(...state.turns.map(turn => renderTurn(turn,photos)));
+  shownStatus(waiting() ? t('restoredMessage') : '');
+  drawDraft();
+}
+byId('language').onchange = event => {
+  setLocale(event.target.value);
+  refreshLanguage();
+};
+translatePage();
 init();

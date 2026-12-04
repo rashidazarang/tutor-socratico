@@ -1,3 +1,5 @@
+import { getLocale, speechLocale, t } from './i18n.js';
+
 export function setupCamera({ launch, nativeInput, dialog, video, shutter, close, fallback, onPhoto, report }) {
   let stream, requestId=0;
   function stop() {
@@ -24,7 +26,7 @@ export function setupCamera({ launch, nativeInput, dialog, video, shutter, close
     } catch {
       if(id !== requestId) return;
       dialog.close();
-      report('No se pudo abrir la cámara. Puedes permitir su uso en el navegador o elegir una foto del dispositivo.');
+      report(t('cameraDenied'));
     }
   };
   shutter.onclick = async () => {
@@ -38,8 +40,8 @@ export function setupCamera({ launch, nativeInput, dialog, video, shutter, close
       if (!dialog.open) return;
       dialog.close();
       if (!blob) throw new Error();
-      await onPhoto(new File([blob],'captura.jpg',{type:'image/jpeg'}));
-    } catch { report('No se pudo capturar la foto. Vuelve a intentarlo o elige una imagen.'); }
+      await onPhoto(new File([blob],getLocale()==='en'?'capture.jpg':'captura.jpg',{type:'image/jpeg'}));
+    } catch { report(t('captureFailed')); }
     finally { shutter.disabled = false; }
   };
 }
@@ -52,13 +54,13 @@ export function setupDictation({button,field,report,onUpdate,onRecording}) {
   button.onclick=()=>{
     if(active) {stop();return;}
     if(!Recognition) {
-      report('En este navegador puedes dictar con el micrófono del teclado o con el dictado del sistema.');
+      report(t('keyboardDictation'));
       field.focus();return;
     }
     const recognition=new Recognition();
     let failed=false;
     const previous=field.value.trimEnd();
-    recognition.lang='es-MX';recognition.interimResults=true;recognition.continuous=false;
+    recognition.lang=speechLocale();recognition.interimResults=true;recognition.continuous=false;
     recognition.onresult=event=>{
       const spoken=Array.from(event.results, item=>item[0].transcript).join(' ').trim();
       field.value=[previous,spoken].filter(Boolean).join(' ').slice(0,16000);
@@ -66,21 +68,21 @@ export function setupDictation({button,field,report,onUpdate,onRecording}) {
     };
     recognition.onerror=event=>{
       failed=true;
-      const message=event.error==='not-allowed' ? 'Para dictar, permite el micrófono en el navegador.' :
-        event.error==='no-speech' ? 'No se detectó voz. Puedes volver a dictar.' : 'El servicio de dictado del navegador no está disponible. Puedes usar el micrófono del teclado.';
+      const message=event.error==='not-allowed' ? t('microphonePermission') :
+        event.error==='no-speech' ? t('noSpeech') : t('dictationUnavailable');
       report(message);
     };
     recognition.onend=()=>{
-      active=null;button.setAttribute('aria-pressed','false');button.querySelector('span').textContent='Dictar';
+      active=null;button.setAttribute('aria-pressed','false');button.querySelector('span').textContent=t('dictate');button.setAttribute('aria-label',t('dictateLabel'));
       field.readOnly=false;onRecording(false);onUpdate();
-      if (!failed) report(field.value.trim()!==previous ? 'Dictado listo. Revisa el texto antes de enviarlo.' : 'Dictado terminado.');
+      if (!failed) report(field.value.trim()!==previous ? t('dictationReady') : t('dictationDone'));
       field.focus({preventScroll:true});
     };
     try {
       recognition.start();active=recognition;button.setAttribute('aria-pressed','true');
-      button.querySelector('span').textContent='Terminar dictado';field.readOnly=true;onRecording(true);
-      report('Dictando con el servicio de voz de tu navegador. Podrás editar el texto antes de enviarlo.');
-    } catch { report('No se pudo iniciar el dictado. Revisa el permiso del micrófono.'); }
+      button.querySelector('span').textContent=t('endDictation');button.setAttribute('aria-label',t('endDictation'));field.readOnly=true;onRecording(true);
+      report(t('dictationStarted'));
+    } catch { report(t('dictationFailed')); }
   };
   return stop;
 }

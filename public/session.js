@@ -1,3 +1,5 @@
+import { defaultActions, getLocale, t } from './i18n.js';
+
 const dbName = 'tutor-socratico-v1';
 let connection;
 function database() {
@@ -17,7 +19,7 @@ async function operation(mode, callback) {
     const tx = db.transaction('sessions', mode);
     const request = callback(tx.objectStore('sessions'));
     tx.oncomplete = () => resolve(request?.result);
-    tx.onabort = tx.onerror = () => reject(tx.error ?? new Error('Almacenamiento no disponible'));
+    tx.onabort = tx.onerror = () => reject(tx.error ?? new Error(t('storageUnavailable')));
   });
 }
 export const loadSession = () => operation('readonly', store => store.get('saved'));
@@ -39,14 +41,14 @@ export async function writeSession(snapshot, expectedRevision) {
       store.put({ ...snapshot, revision }, 'saved');
     };
     tx.oncomplete = () => resolve(revision);
-    tx.onabort = tx.onerror = () => reject(conflict ? new DOMException('La sesión guardada cambió en otra pestaña.', 'InvalidStateError') : tx.error);
+    tx.onabort = tx.onerror = () => reject(conflict ? new DOMException(t('saveConflict'), 'InvalidStateError') : tx.error);
   });
 }
 
-export function parseReply(raw) {
-  const match = /(?:^|\n)\s*SUGERENCIAS:\s*(\[[^\n]*\])\s*$/i.exec(raw);
-  const suggestions = ['Dame una pista', 'Explícamelo', 'Probemos otro caso'];
-  const body = raw.replace(/(?:^|\n)\s*SUGERENCIAS:.*$/is, '').trim();
+export function parseReply(raw, locale = getLocale()) {
+  const match = /(?:^|\n)\s*(?:SUGERENCIAS|SUGGESTIONS):\s*(\[[^\n]*\])\s*$/i.exec(raw);
+  const suggestions = defaultActions(locale);
+  const body = raw.replace(/(?:^|\n)\s*(?:SUGERENCIAS|SUGGESTIONS):.*$/is, '').trim();
   if (match) {
     try {
       const parsed = JSON.parse(match[1]);
@@ -66,6 +68,6 @@ export function contextFor(turns) {
     role, text, ...(excerpt ? {excerpt} : {}),
     ...(photos?.length ? {photos: photos.map(({id,data,transcript}) => ({id,data,transcript}))} : {})
   }));
-  if (messages.length > 200) throw new Error('La sesión alcanzó el límite de contexto. Inicia una nueva con las fuentes que quieras seguir estudiando.');
+  if (messages.length > 200) throw new Error(t('contextLimit'));
   return messages;
 }

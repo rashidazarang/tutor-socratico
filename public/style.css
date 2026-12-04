@@ -249,3 +249,8 @@ noscript { display: block; text-align: center; padding: 1em; }
 @media (prefers-reduced-motion:reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
+.language-control { position: relative; display: inline-flex; align-items: center; }
+.language-control select { width: auto; min-height: 32px; padding: 4px 20px 4px 7px; border-color: transparent; border-radius: 8px; color: var(--muted); background: transparent; font-size: .83rem; }
+.language-control .icon { position: absolute; right: 5px; width: 11px; height: 11px; }
+@media (pointer:coarse) { .language-control select { min-width: 44px; min-height: 44px; } }
+@media (max-width: 27rem) { .started #open-settings span { display: none; } .header-tools { gap: 0; } }

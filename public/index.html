@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#faf9f2">
-  <meta name="description" content="Aprende con un tutor socrático a partir de tus preguntas, fotos y lecturas. Conecta tu propia API y estudia a tu ritmo.">
-  <title>Tutor socrático</title>
+  <meta data-content="description" name="description" content="Aprende con un tutor socrático a partir de tus preguntas, fotos y lecturas. Conecta tu propia API y estudia a tu ritmo.">
+  <title data-i18n="appName">Tutor socrático</title>
   <link rel="icon" type="image/svg+xml" href="/icons.svg">
   <link rel="stylesheet" href="/style.css">
   <script type="module" src="/app.js"></script>
@@ -15,72 +15,73 @@
     <header class="masthead">
       <div class="identity">
         <svg class="icon brand-icon" aria-hidden="true"><use href="/icons.svg#chat"></use></svg>
-        <h1 id="app-title">Tutor socrático</h1>
+        <h1 data-i18n="appName" id="app-title">Tutor socrático</h1>
       </div>
-      <nav class="header-tools" aria-label="Controles de la sesión">
-        <button class="header-button session-tool" id="progress-button" type="button" aria-label="Mi avance" title="Mi avance"><svg class="icon" aria-hidden="true"><use href="/icons.svg#map"></use></svg><span>Mi avance</span></button>
-        <button class="header-button session-tool" id="new-session" type="button" aria-label="Nueva sesión" title="Nueva sesión"><svg class="icon" aria-hidden="true"><use href="/icons.svg#plus"></use></svg><span>Nueva sesión</span></button>
-        <button class="header-button" id="open-settings" type="button" aria-label="Configurar mi API" aria-haspopup="dialog" title="Configurar mi API"><svg class="icon" aria-hidden="true"><use href="/icons.svg#key"></use></svg><span>Mi API</span></button>
+      <nav data-label="sessionControls" class="header-tools" aria-label="Controles de la sesión">
+        <button class="header-button session-tool" id="progress-button" data-label="progress" data-title="progress" type="button" aria-label="Mi avance" title="Mi avance"><svg class="icon" aria-hidden="true"><use href="/icons.svg#map"></use></svg><span data-i18n="progress">Mi avance</span></button>
+        <button class="header-button session-tool" id="new-session" data-label="newSession" data-title="newSession" type="button" aria-label="Nueva sesión" title="Nueva sesión"><svg class="icon" aria-hidden="true"><use href="/icons.svg#plus"></use></svg><span data-i18n="newSession">Nueva sesión</span></button>
+        <button class="header-button" id="open-settings" data-label="configureApi" data-title="configureApi" type="button" aria-label="Configurar mi API" aria-haspopup="dialog" title="Configurar mi API"><svg class="icon" aria-hidden="true"><use href="/icons.svg#key"></use></svg><span data-i18n="api">Mi API</span></button>
+        <div class="language-control"><select id="language" aria-label="Idioma" data-label="language" title="Idioma" data-title="language"><option value="es" lang="es" aria-label="Español">ES</option><option value="en" lang="en" aria-label="English">EN</option></select><svg class="icon" aria-hidden="true"><use href="/icons.svg#chevron-down"></use></svg></div>
       </nav>
     </header>
 
     <div class="workspace">
-      <section id="chat-log" aria-label="Conversación" role="log" aria-live="polite" aria-relevant="additions"></section>
-      <div id="quick-actions" class="quick-actions" aria-label="Mensajes rápidos"></div>
+      <section id="chat-log" data-label="chat" aria-label="Conversación" role="log" aria-live="polite" aria-relevant="additions"></section>
+      <div id="quick-actions" data-label="quickActions" class="quick-actions" aria-label="Mensajes rápidos"></div>
       <form id="composer">
-        <h2 id="opening-title"><label for="message">¿Qué quieres entender?</label></h2>
-        <textarea id="message" class="message-field" rows="3" aria-label="Tu pregunta o respuesta" placeholder="Escribe tu duda o agrega el material que tienes a la mano…" spellcheck="true"></textarea>
+        <h2 id="opening-title"><label for="message" data-i18n="openingTitle">¿Qué quieres entender?</label></h2>
+        <textarea id="message" data-label="messageLabel" data-placeholder="initialPlaceholder" class="message-field" rows="3" aria-label="Tu pregunta o respuesta" placeholder="Escribe tu duda o agrega el material que tienes a la mano…" spellcheck="true"></textarea>
         <div class="actions">
-          <button type="button" id="pick-photos" class="pill"><svg class="icon" aria-hidden="true"><use href="/icons.svg#images"></use></svg>Elegir fotos</button>
-          <button type="button" id="take-photo" class="pill"><svg class="icon" aria-hidden="true"><use href="/icons.svg#camera"></use></svg>Tomar foto</button>
-          <button type="button" id="add-text" class="pill" aria-controls="excerpt-area" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="/icons.svg#text"></use></svg>Añadir texto</button>
-          <button type="button" id="dictate" class="pill" aria-pressed="false" aria-label="Dictar respuesta"><svg class="icon" aria-hidden="true"><use href="/icons.svg#mic"></use></svg><span>Dictar</span></button>
+          <button type="button" id="pick-photos" class="pill"><svg class="icon" aria-hidden="true"><use href="/icons.svg#images"></use></svg><span data-i18n="pickPhotos">Elegir fotos</span></button>
+          <button type="button" id="take-photo" class="pill"><svg class="icon" aria-hidden="true"><use href="/icons.svg#camera"></use></svg><span data-i18n="takePhoto">Tomar foto</span></button>
+          <button type="button" id="add-text" class="pill" aria-controls="excerpt-area" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="/icons.svg#text"></use></svg><span data-i18n="addText">Añadir texto</span></button>
+          <button type="button" id="dictate" data-label="dictateLabel" class="pill" aria-pressed="false" aria-label="Dictar respuesta"><svg class="icon" aria-hidden="true"><use href="/icons.svg#mic"></use></svg><span data-i18n="dictate">Dictar</span></button>
           <input id="file-input" type="file" accept="image/*" multiple hidden>
           <input id="camera-input" type="file" accept="image/*" capture="environment" hidden>
         </div>
         <div id="excerpt-area" class="excerpt-area" hidden>
-          <label for="excerpt">Fragmento del material</label>
-          <textarea id="excerpt" rows="4" placeholder="Pega aquí el pasaje que quieres estudiar…"></textarea>
+          <label for="excerpt" data-i18n="excerptLabel">Fragmento del material</label>
+          <textarea id="excerpt" data-placeholder="excerptPlaceholder" rows="4" placeholder="Pega aquí el pasaje que quieres estudiar…"></textarea>
         </div>
-        <div id="draft-photos" aria-label="Fotos seleccionadas"></div>
+        <div id="draft-photos" data-label="selectedPhotos" aria-label="Fotos seleccionadas"></div>
         <div id="status" role="status" aria-live="polite"></div>
-        <button id="retry" class="pill" type="button" hidden><svg class="icon" aria-hidden="true"><use href="/icons.svg#rotate-ccw"></use></svg>Reintentar</button>
+        <button id="retry" class="pill" type="button" hidden><svg class="icon" aria-hidden="true"><use href="/icons.svg#rotate-ccw"></use></svg><span data-i18n="retry">Reintentar</span></button>
         <div class="send-row">
-          <button id="example" class="text-link" type="button">Probar con un ejemplo</button>
-          <button id="submit" class="primary" type="submit" disabled><span id="submit-label">Empezar</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow-up"></use></svg></button>
+          <button id="example" data-i18n="example" class="text-link" type="button">Probar con un ejemplo</button>
+          <button id="submit" class="primary" type="submit" disabled><span id="submit-label" data-i18n="start">Empezar</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow-up"></use></svg></button>
         </div>
       </form>
     </div>
   </main>
 
   <dialog id="settings-dialog" aria-labelledby="settings-title">
-    <header class="dialog-head"><h2 id="settings-title">Mi API</h2><button id="close-settings" class="icon-button" type="button" aria-label="Cerrar configuración"><svg class="icon" aria-hidden="true"><use href="/icons.svg#x"></use></svg></button></header>
+    <header class="dialog-head"><h2 id="settings-title" data-i18n="api">Mi API</h2><button id="close-settings" data-label="closeSettings" class="icon-button" type="button" aria-label="Cerrar configuración"><svg class="icon" aria-hidden="true"><use href="/icons.svg#x"></use></svg></button></header>
     <form id="settings-form">
-      <p class="dialog-intro">Elige con qué proveedor quieres estudiar.</p>
-      <label for="provider">Proveedor</label>
+      <p data-i18n="chooseProvider" class="dialog-intro">Elige con qué proveedor quieres estudiar.</p>
+      <label for="provider" data-i18n="provider">Proveedor</label>
       <div class="select-wrap"><select id="provider" required><option value="openai">OpenAI</option><option value="anthropic">Claude (Anthropic)</option><option value="deepseek">DeepSeek</option></select><svg class="icon" aria-hidden="true"><use href="/icons.svg#chevron-down"></use></svg></div>
-      <label for="api-key">Clave API</label>
-      <input id="api-key" type="password" placeholder="Pega tu clave API" spellcheck="false" autocomplete="off" autocapitalize="none" aria-describedby="key-disclosure">
-      <p id="key-disclosure" class="fine-print">La clave se borra al recargar o cerrar esta pestaña. Al enviar un mensaje, el servidor reenvía tu clave y el material de la sesión al proveedor elegido. El uso puede generar cargos en tu cuenta.</p>
+      <label for="api-key" data-i18n="apiKey">Clave API</label>
+      <input id="api-key" data-placeholder="pasteKey" type="password" placeholder="Pega tu clave API" spellcheck="false" autocomplete="off" autocapitalize="none" aria-describedby="key-disclosure">
+      <p id="key-disclosure" data-i18n="keyDisclosure" class="fine-print">La clave se borra al recargar o cerrar esta pestaña. Al enviar un mensaje, el servidor reenvía tu clave y el material de la sesión al proveedor elegido. El uso puede generar cargos en tu cuenta.</p>
       <p id="provider-note" class="fine-print"></p>
-      <label class="remember-option" for="remember-session"><input id="remember-session" type="checkbox">Guardar la conversación en este dispositivo</label>
+      <label class="remember-option" for="remember-session"><input id="remember-session" type="checkbox"><span data-i18n="remember">Guardar la conversación en este dispositivo</span></label>
       <p id="settings-error" class="error" role="alert"></p>
-      <div class="dialog-actions"><button id="forget-key" class="text-link" type="button" hidden>Olvidar clave</button><button id="save-settings" class="primary" type="submit">Usar esta API</button></div>
+      <div class="dialog-actions"><button id="forget-key" data-i18n="forgetKey" class="text-link" type="button" hidden>Olvidar clave</button><button id="save-settings" data-i18n="useApi" class="primary" type="submit">Usar esta API</button></div>
     </form>
   </dialog>
   <dialog id="photo-dialog" aria-labelledby="photo-title">
-    <header class="dialog-head"><h2 id="photo-title">Foto del material</h2><button id="close-photo" class="icon-button" type="button" aria-label="Cerrar foto"><svg class="icon" aria-hidden="true"><use href="/icons.svg#x"></use></svg></button></header>
-    <figure><img id="photo-image" alt="Foto del material de estudio"><figcaption id="photo-caption"></figcaption></figure>
+    <header class="dialog-head"><h2 id="photo-title" data-i18n="materialPhoto">Foto del material</h2><button id="close-photo" data-label="closePhoto" class="icon-button" type="button" aria-label="Cerrar foto"><svg class="icon" aria-hidden="true"><use href="/icons.svg#x"></use></svg></button></header>
+    <figure><img id="photo-image" data-alt="studyPhoto" alt="Foto del material de estudio"><figcaption id="photo-caption"></figcaption></figure>
   </dialog>
   <dialog id="progress-dialog" aria-labelledby="progress-title">
-    <header class="dialog-head"><h2 id="progress-title">Mi avance</h2><button id="close-progress" class="icon-button" type="button" aria-label="Cerrar avance"><svg class="icon" aria-hidden="true"><use href="/icons.svg#x"></use></svg></button></header>
+    <header class="dialog-head"><h2 id="progress-title" data-i18n="progress">Mi avance</h2><button id="close-progress" data-label="closeProgress" class="icon-button" type="button" aria-label="Cerrar avance"><svg class="icon" aria-hidden="true"><use href="/icons.svg#x"></use></svg></button></header>
     <div id="progress-content"></div>
   </dialog>
   <dialog id="camera-dialog" aria-labelledby="camera-title">
-    <header class="dialog-head"><h2 id="camera-title">Tomar foto</h2><button id="close-camera" class="icon-button" type="button" aria-label="Cerrar cámara"><svg class="icon" aria-hidden="true"><use href="/icons.svg#x"></use></svg></button></header>
-    <video id="camera-video" autoplay playsinline muted aria-label="Vista previa de la cámara"></video>
-    <div class="dialog-actions"><button id="camera-fallback" class="text-link" type="button">Elegir una foto</button><button id="shutter" class="primary" type="button"><svg class="icon" aria-hidden="true"><use href="/icons.svg#camera"></use></svg>Capturar foto</button></div>
+    <header class="dialog-head"><h2 id="camera-title" data-i18n="takePhoto">Tomar foto</h2><button id="close-camera" data-label="closeCamera" class="icon-button" type="button" aria-label="Cerrar cámara"><svg class="icon" aria-hidden="true"><use href="/icons.svg#x"></use></svg></button></header>
+    <video id="camera-video" data-label="cameraPreview" autoplay playsinline muted aria-label="Vista previa de la cámara"></video>
+    <div class="dialog-actions"><button id="camera-fallback" data-i18n="pickOne" class="text-link" type="button">Elegir una foto</button><button id="shutter" class="primary" type="button"><svg class="icon" aria-hidden="true"><use href="/icons.svg#camera"></use></svg><span data-i18n="shutter">Capturar foto</span></button></div>
   </dialog>
-  <noscript>Activa JavaScript para estudiar en este chat.</noscript>
+  <noscript><span lang="es">Activa JavaScript para estudiar en este chat.</span> <span lang="en">Enable JavaScript to use this chat.</span></noscript>
 </body>
 </html>

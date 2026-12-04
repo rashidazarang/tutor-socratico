@@ -1,7 +1,8 @@
-import { askTutor, MAX_BODY_BYTES, TutorError } from '../server/providers.mjs';
+import { askTutor, MAX_BODY_BYTES } from '../server/providers.mjs';
+import { errorText, headerLocale, readLocale, TutorError } from '../server/locale.mjs';
 
 function checkSize(bytes) {
-  if (bytes > MAX_BODY_BYTES) throw new TutorError(413, 'El material supera el tamaño admitido. Reduce el texto o el tamaño de las fotos.');
+  if (bytes > MAX_BODY_BYTES) throw new TutorError(413, 'bodySize');
 }
 
 async function readInput(request) {
@@ -11,7 +12,7 @@ async function readInput(request) {
     raw = request.body;
   } catch (error) {
     // Vercel may parse the body lazily when this property is read.
-    if (error instanceof SyntaxError || error?.statusCode === 400) throw new TutorError(400, 'No se pudo leer el mensaje. Vuelve a enviarlo.');
+    if (error instanceof SyntaxError || error?.statusCode === 400) throw new TutorError(400, 'json');
     throw error;
   }
   if (raw == null) {
@@ -35,7 +36,7 @@ async function readInput(request) {
   }
   checkSize(Buffer.byteLength(raw));
   try { return JSON.parse(raw); }
-  catch { throw new TutorError(400, 'No se pudo leer el mensaje. Vuelve a enviarlo.'); }
+  catch { throw new TutorError(400, 'json'); }
 }
 
 export default async function handler(request, response) {
@@ -43,26 +44,31 @@ export default async function handler(request, response) {
   response.setHeader('Cache-Control', 'no-store');
   response.setHeader('X-Content-Type-Options', 'nosniff');
   const controller = new AbortController();
+  let locale = headerLocale(request.headers['accept-language']);
   const abort = () => controller.abort();
   response.once('close', abort);
   try {
     if (request.method !== 'POST') {
       response.setHeader('Allow', 'POST');
-      throw new TutorError(405, 'Usa POST para enviar un mensaje.');
+      throw new TutorError(405, 'method');
     }
-    if (request.headers['sec-fetch-site'] === 'cross-site') throw new TutorError(403, 'Abre el tutor en su sitio para enviar un mensaje.');
+    if (request.headers['sec-fetch-site'] === 'cross-site') throw new TutorError(403, 'crossSite');
     if (request.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json') {
-      throw new TutorError(415, 'El mensaje debe enviarse como JSON.');
+      throw new TutorError(415, 'mediaType');
     }
+    const input = await readInput(request);
+    locale = readLocale(input?.locale);
     const match = /^Bearer ([\x21-\x7e]{1,2048})$/i.exec(request.headers.authorization || '');
-    if (!match) throw new TutorError(401, 'Conecta la clave API del proveedor antes de empezar.');
-    const result = await askTutor(await readInput(request), match[1], { signal: controller.signal });
+    if (!match) throw new TutorError(401, 'key');
+    const result = await askTutor(input, match[1], { signal: controller.signal });
+    response.setHeader('Content-Language', locale);
     response.statusCode = 200;
     response.end(JSON.stringify(result));
   } catch (error) {
     if (response.destroyed) return;
     response.statusCode = error instanceof TutorError ? error.status : 500;
-    response.end(JSON.stringify({ error: error instanceof TutorError ? error.message : 'No se pudo completar la solicitud.' }));
+    response.setHeader('Content-Language', locale);
+    response.end(JSON.stringify({ error: errorText(error instanceof TutorError ? error.code : 'internal', locale) }));
   } finally {
     response.removeListener('close', abort);
   }

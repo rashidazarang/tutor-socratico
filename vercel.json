@@ -3,7 +3,7 @@
   "framework": null,
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "functions": { "api/tutor.js": { "maxDuration": 60 } },
+  "functions": { "api/tutor.js": { "maxDuration": 60, "includeFiles": "skills/socratic-tutor/SKILL.md" } },
   "headers": [
     {
       "source": "/(.*)",
